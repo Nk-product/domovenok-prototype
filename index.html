@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Домовёнок · Турция — прототип ввода адреса</title>
+<style>
+:root{
+  --orange:#E7751B;
+  --orange-soft:#FDF0E4;
+  --ink:#262626;
+  --ink-2:#5A5A5A;
+  --ink-3:#9A9A9A;
+  --line:#E6E6E6;
+  --bg:#FFFFFF;
+  --grey:#F4F4F4;
+  --radius:8px;
+  --font:"Segoe UI",Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  background:#6E6E6E;
+  color:#fff;
+  min-height:100vh;
+  padding:28px 20px 60px;
+}
+
+/* ---------- обвязка сайта-прототипа ---------- */
+.site-head{max-width:1120px;margin:0 auto 22px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.site-head h1{font-size:20px;font-weight:600;margin:0;letter-spacing:.2px}
+.site-head p{margin:4px 0 0;font-size:13px;color:#DADADA;max-width:560px;line-height:1.45}
+.site-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+.lang{display:flex;background:rgba(255,255,255,.16);border-radius:999px;padding:3px}
+.lang button{
+  border:0;background:transparent;color:#EDEDED;font:600 13px/1 var(--font);
+  padding:8px 16px;border-radius:999px;cursor:pointer
+}
+.lang button.on{background:#fff;color:var(--ink)}
+.ghost-btn{
+  border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;
+  font:600 13px/1 var(--font);padding:9px 16px;border-radius:999px;cursor:pointer
+}
+.ghost-btn:hover{background:rgba(255,255,255,.14)}
+
+.stage{max-width:1120px;margin:0 auto;display:flex;gap:36px;align-items:flex-start;flex-wrap:wrap}
+
+/* ---------- телефон ---------- */
+.phone{
+  width:360px;height:800px;flex:0 0 360px;background:var(--bg);color:var(--ink);
+  border-radius:34px;overflow:hidden;position:relative;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);
+}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:#fff}
+.screen.on{display:flex}
+
+.statusbar{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;font-size:14px;font-weight:600;position:relative;z-index:3}
+.statusbar .notch{position:absolute;left:50%;top:12px;transform:translateX(-50%);
+  width:74px;height:24px;border-radius:20px;background:#111}
+.statusbar .ico{display:flex;gap:5px;align-items:center;font-size:11px;letter-spacing:1px}
+
+.navbar{height:52px;flex:0 0 52px;display:flex;align-items:center;padding:0 6px;position:relative}
+.navbar .back{width:48px;height:52px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:0;background:none;color:var(--ink);font-size:22px}
+.navbar h2{flex:1;text-align:center;margin:0;font-size:20px;font-weight:600;line-height:28px}
+.navbar .spacer{width:48px}
+.stepline{height:4px;background:var(--grey);flex:0 0 4px}
+.stepline i{display:block;height:100%;background:var(--orange);transition:width .3s ease}
+
+.body{flex:1;overflow-y:auto;overflow-x:hidden}
+.body::-webkit-scrollbar{width:0}
+.footer{flex:0 0 auto;padding:20px;border-top:1px solid transparent;background:#fff}
+.homebar{height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;background:#fff}
+.homebar i{width:134px;height:5px;border-radius:3px;background:#1C1C1E;display:block}
+
+.btn{
+  width:100%;height:44px;border:0;border-radius:var(--radius);background:var(--orange);
+  color:#fff;font:600 16px/1 var(--font);cursor:pointer;transition:.15s
+}
+.btn:hover{background:#D26913}
+.btn:disabled{background:#E4E4E4;color:#A5A5A5;cursor:not-allowed}
+.btn--ghost{background:#fff;color:var(--orange);border:1px solid var(--orange)}
+.btn--ghost:hover{background:var(--orange-soft)}
+
+/* ---------- главный экран ---------- */
+.home-top{padding:24px 20px 0;display:flex;justify-content:flex-end}
+.flag{border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:13px;display:flex;gap:6px;align-items:center}
+.logo{margin:56px 0 0;text-align:center;font-size:22px;font-weight:700;color:var(--orange);letter-spacing:.4px}
+.home-hint{margin:auto 0;padding:0 34px;text-align:center;color:var(--ink-2);font-size:14px;line-height:1.5}
+.home-hint b{color:var(--ink)}
+.tabbar{
+  flex:0 0 76px;border-top:1px solid var(--line);display:flex;align-items:center;
+  justify-content:space-around;position:relative;background:#fff
+}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--ink-3);width:80px}
+.tabbar svg{width:22px;height:22px}
+.fab{
+  position:absolute;left:50%;top:-4px;transform:translateX(-50%);
+  width:56px;height:56px;border-radius:50%;background:var(--orange);border:4px solid #fff;
+  color:#fff;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:0 6px 18px rgba(231,117,27,.45);animation:pulse 2.2s infinite
+}
+@keyframes pulse{0%,100%{box-shadow:0 6px 18px rgba(231,117,27,.45)}50%{box-shadow:0 6px 26px rgba(231,117,27,.75)}}
+.fab-label{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;font-size:11px;color:var(--ink-3)}
+
+/* ---------- системный запрос гео ---------- */
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.42);display:none;align-items:center;justify-content:center;z-index:20;padding:28px}
+.sheet.on{display:flex}
+.alert{width:270px;background:#F2F2F2;border-radius:14px;overflow:hidden;text-align:center;color:#000}
+.alert .pad{padding:20px 16px 16px}
+.alert h3{margin:0 0 6px;font-size:16px;font-weight:600}
+.alert p{margin:0;font-size:13px;line-height:1.4;color:#3A3A3A}
+.alert .map-pill{margin:14px auto 0;width:100%;height:82px;border-radius:8px;overflow:hidden}
+.alert .row{display:flex;border-top:1px solid #D2D2D2}
+.alert .row button{flex:1;border:0;background:none;padding:12px 4px;font:400 16px/1.2 var(--font);color:#007AFF;cursor:pointer}
+.alert .row button+button{border-left:1px solid #D2D2D2;font-weight:600}
+.alert .row button:hover{background:#E8E8E8}
+
+/* ---------- табы ---------- */
+.tabs{padding:20px;display:flex;gap:10px}
+.tabs button{
+  flex:1;height:38px;border-radius:var(--radius);border:1px solid var(--line);background:#fff;
+  color:var(--ink-2);font:600 15px/1 var(--font);cursor:pointer
+}
+.tabs button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* ---------- карта ---------- */
+.mapwrap{position:relative;height:360px;background:#EAE6DE;overflow:hidden;user-select:none}
+.mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:34px;height:44px;margin-left:-17px;margin-top:-44px;cursor:grab;transition:top .25s,left .25s;z-index:4}
+.pin.drag{cursor:grabbing;transition:none}
+.pin svg{position:static;width:34px;height:44px}
+.maphint{position:absolute;left:14px;right:14px;top:14px;background:rgba(255,255,255,.94);border-radius:8px;
+  padding:9px 12px;font-size:12px;color:var(--ink-2);text-align:center;z-index:5}
+
+/* ---------- карточка адреса ---------- */
+.addr-card{padding:4px 20px 0}
+.addr-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.addr-row:last-child{border-bottom:0}
+.addr-row .k{width:78px;flex:0 0 78px;font-size:12px;color:var(--ink-3)}
+.addr-row .v{flex:1;font-size:15px;font-weight:600}
+.addr-row .v.empty{font-weight:400;color:var(--ink-3)}
+.geo-line{display:flex;align-items:center;gap:8px;padding:12px 20px 4px;font-size:15px;font-weight:600}
+.geo-line .chg{margin-left:auto;color:var(--orange);font-size:14px;font-weight:400;cursor:pointer}
+
+/* адрес текстом на экране деталей */
+.addr-plain{padding:16px 20px 18px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.addr-plain .city{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600}
+.addr-plain .chg{margin-left:auto;color:var(--orange);font-size:14px;font-weight:400;cursor:pointer}
+.addr-plain .full{margin:8px 0 0 28px;font-size:15px;color:var(--ink-2);line-height:1.55}
+.addr-plain .full b{color:var(--ink);font-weight:600}
+
+/* ---------- поля / автосаджест ---------- */
+.field{position:relative;margin:0 20px 22px}
+/* плавающий лейбл: лежит внутри поля, уползает наверх при фокусе/заполнении */
+.field .lab{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-size:16px;color:#BDBDBD;background:transparent;padding:0;z-index:2;
+  pointer-events:none;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;
+  transition:top .16s ease, left .16s ease, font-size .16s ease, color .16s ease, transform .16s ease
+}
+.field.focus .lab,.field.filled .lab{
+  top:-8px;left:10px;transform:none;font-size:12px;color:var(--ink-3);background:#fff;padding:0 5px
+}
+.field.focus .lab{color:var(--orange)}
+.field.locked.filled .lab{background:var(--grey)}
+.field .box{
+  height:46px;border:1px solid var(--line);border-radius:var(--radius);display:flex;align-items:center;
+  padding:0 12px 0 16px;background:#fff;transition:border-color .15s
+}
+.field.focus .box{border-color:var(--orange)}
+.field.focus .lab{color:var(--orange)}
+.field.locked .box{background:var(--grey);border-color:var(--grey)}
+.field input{
+  flex:1;border:0;outline:0;background:transparent;font:400 16px/1 var(--font);color:var(--ink);width:100%
+}
+.field input::placeholder{color:#BDBDBD}
+.field .clear{border:0;background:none;color:var(--ink-3);font-size:19px;cursor:pointer;padding:4px 2px;display:none}
+.field.filled .clear{display:block}
+.field .hint{font-size:12px;color:var(--ink-3);margin:6px 0 0 4px}
+/* ошибки валидации */
+.field .msg{display:none;font-size:12px;color:#E03B3B;margin:6px 0 0 4px;line-height:1.3}
+.field.err .msg{display:block}
+.field.err .box{border-color:#E03B3B}
+.field.err .lab{color:#E03B3B}
+.field.err{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.form-err{display:none;margin:10px 20px 0;padding:10px 14px;border-radius:8px;background:#FDECEC;
+  color:#C42B2B;font-size:13px;line-height:1.4}
+.form-err.on{display:block;animation:shake .32s}
+.field .valid{position:absolute;right:14px;top:14px;color:#2E9E4F;font-size:18px;display:none}
+
+.suggest{
+  position:absolute;left:0;right:0;top:52px;background:#fff;border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:0 10px 28px rgba(0,0,0,.14);z-index:10;overflow:hidden;display:none
+}
+.suggest.on{display:block}
+.suggest .it{padding:13px 16px;font-size:15px;cursor:pointer;border-bottom:1px solid var(--line)}
+.suggest .it:last-child{border-bottom:0}
+.suggest .it:hover{background:#FAFAFA}
+.suggest .it b{font-weight:700}
+.suggest .it .sub{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.suggest .keep{background:var(--orange-soft);color:var(--orange);display:flex;gap:8px;align-items:center}
+.suggest .empty{padding:13px 16px;font-size:14px;color:var(--ink-3)}
+
+/* ---------- услуги (заглушка) ---------- */
+.stub{margin:20px;border:1px dashed var(--orange);background:var(--orange-soft);border-radius:12px;padding:16px}
+.stub h4{margin:0 0 6px;font-size:15px;color:var(--orange)}
+.stub p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.skel{display:flex;gap:14px;padding:0 20px;overflow:hidden}
+.skel div{flex:0 0 150px;height:230px;border-radius:12px;background:linear-gradient(100deg,#EFEFEF 30%,#F8F8F8 50%,#EFEFEF 70%);
+  background-size:220% 100%;animation:sh 1.5s infinite}
+@keyframes sh{0%{background-position:120% 0}100%{background-position:-20% 0}}
+
+/* ---------- итог ---------- */
+.done{padding:40px 24px;text-align:center}
+.done .ok{width:76px;height:76px;border-radius:50%;background:var(--orange-soft);color:var(--orange);
+  font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.done h3{margin:0 0 8px;font-size:20px}
+.done p{margin:0 0 22px;font-size:14px;color:var(--ink-2);line-height:1.5}
+.summary{text-align:left;border:1px solid var(--line);border-radius:12px;padding:6px 16px}
+.summary .r{display:flex;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;gap:12px}
+.summary .r:last-child{border-bottom:0}
+.summary .r span{color:var(--ink-3);flex:0 0 106px}
+.summary .r b{font-weight:600;flex:1;text-align:right}
+
+.two{display:flex;gap:10px;margin:0 20px 22px}
+.two .field{margin:0;flex:1}
+
+/* ---------- заметки справа ---------- */
+.notes{flex:1;min-width:280px;max-width:400px;color:#F0F0F0;font-size:14px;line-height:1.6}
+.notes h3{font-size:15px;margin:0 0 10px;font-weight:600;letter-spacing:.3px}
+.notes .card{background:rgba(255,255,255,.1);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.notes .card b{color:#fff}
+.notes ol{margin:0;padding-left:18px}
+.notes li{margin-bottom:7px;color:#E2E2E2}
+.notes li.cur{color:#fff;font-weight:600}
+.notes li.cur::marker{color:var(--orange)}
+.notes .tip{font-size:13px;color:#D6D6D6}
+</style>
+</head>
+<body>
+
+<div class="site-head">
+  <div>
+    <h1 id="siteTitle">Домовёнок · Türkiye — интерактивный прототип</h1>
+    <p id="siteSub">Сценарий добавления адреса: гео-разрешение → карта или ручной ввод с каскадными подсказками → услуги → детали адреса.</p>
+  </div>
+  <div class="site-tools">
+    <div class="lang">
+      <button id="langRu" class="on" onclick="setLang('ru')">RU</button>
+      <button id="langTr" onclick="setLang('tr')">TR</button>
+    </div>
+    <button class="ghost-btn" id="resetBtn" onclick="resetFlow()">Сначала</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="phone">
+
+    <!-- 1. ГЛАВНАЯ -->
+    <section class="screen on" id="s-home">
+      <div class="statusbar"><span>9:30</span><div class="notch"></div><span class="ico">▮▮▮ ▮</span></div>
+      <div class="home-top"><span class="flag">🇷🇺 <span>▾</span></span></div>
+      <div class="logo">temiz olsun</div>
+      <div class="body" style="display:flex;align-items:center">
+        <div class="home-hint" id="homeHint"></div>
+      </div>
+      <div class="tabbar">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a8 8 0 1 1-3.2-6.4"/><path d="M8 11h8M8 15h5"/></svg><span data-t="navChat"></span></div>
+        <div style="visibility:hidden">.</div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg><span data-t="navLogin"></span></div>
+        <button class="fab" onclick="askGeo()">+</button>
+        <span class="fab-label" data-t="navOrder"></span>
+      </div>
+      <div class="homebar"><i></i></div>
+
+      <!-- системный запрос геопозиции -->
+      <div class="sheet" id="geoSheet">
+        <div class="alert">
+          <div class="pad">
+            <h3 data-t="geoTitle"></h3>
+            <p data-t="geoText"></p>
+            <div class="map-pill" id="miniMap"></div>
+          </div>
+          <div class="row">
+            <button onclick="geoDeny()" data-t="geoDeny"></button>
+            <button onclick="geoAllow()" data-t="geoAllow"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. АДРЕС: карта / вручную -->
+    <section class="screen" id="s-addr">
+      <div class="statusbar"><span>9:30</span><div class="notch"></div><span class="ico">▮▮▮ ▮</span></div>
+      <div class="navbar">
+        <button class="back" onclick="go('s-home')">‹</button>
+        <h2 data-t="addrTitle"></h2><div class="spacer"></div>
+      </div>
+      <div class="stepline"><i style="width:33%"></i></div>
+
+      <div class="tabs">
+        <button id="tabMap" onclick="setTab('map')" data-t="tabMap"></button>
+        <button id="tabMan" onclick="setTab('man')" data-t="tabMan"></button>
+      </div>
+
+      <div class="body">
+        <!-- вкладка КАРТА -->
+        <div id="paneMap">
+          <div class="mapwrap" id="mapWrap">
+            <div class="maphint" data-t="mapHint"></div>
+            <div class="pin" id="pin">
+              <svg viewBox="0 0 34 44"><path d="M17 43C17 43 32 27.5 32 16.8 32 8.6 25.3 2 17 2S2 8.6 2 16.8C2 27.5 17 43 17 43z" fill="#E7751B" stroke="#fff" stroke-width="2.4"/><circle cx="17" cy="16.5" r="5.4" fill="#fff"/></svg>
+            </div>
+          </div>
+          <div class="addr-card" id="mapAddr"></div>
+          <div class="form-err" id="mapErr"></div>
+        </div>
+
+        <!-- вкладка ВРУЧНУЮ -->
+        <div id="paneMan" style="display:none">
+          <div class="field" data-f="city">
+            <span class="lab" data-t="fCity"></span>
+            <div class="box"><input autocomplete="off"><button class="clear">×</button></div>
+            <div class="msg"></div>
+            <div class="suggest"></div>
+          </div>
+          <div class="field" data-f="district">
+            <span class="lab" data-t="fDistrict"></span>
+            <div class="box"><input autocomplete="off"><button class="clear">×</button></div>
+            <div class="msg"></div>
+            <div class="suggest"></div>
+          </div>
+          <div class="field" data-f="quarter">
+            <span class="lab" data-t="fQuarter"></span>
+            <div class="box"><input autocomplete="off"><button class="clear">×</button></div>
+            <div class="msg"></div>
+            <div class="suggest"></div>
+          </div>
+          <div class="field" data-f="street">
+            <span class="lab" data-t="fStreet"></span>
+            <div class="box"><input autocomplete="off"><button class="clear">×</button></div>
+            <div class="msg"></div>
+            <div class="suggest"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer"><button class="btn" id="addrNext" onclick="submitAddr()" data-t="next"></button></div>
+      <div class="homebar"><i></i></div>
+    </section>
+
+    <!-- 3. УСЛУГИ (заглушка) -->
+    <section class="screen" id="s-serv">
+      <div class="statusbar"><span>9:30</span><div class="notch"></div><span class="ico">▮▮▮ ▮</span></div>
+      <div class="navbar">
+        <button class="back" onclick="go('s-addr')">‹</button>
+        <h2 data-t="servTitle"></h2><div class="spacer"></div>
+      </div>
+      <div class="stepline"><i style="width:66%"></i></div>
+      <div class="body">
+        <div class="stub">
+          <h4 data-t="stubH"></h4>
+          <p data-t="stubP"></p>
+        </div>
+        <div class="skel"><div></div><div></div><div></div></div>
+      </div>
+      <div class="footer"><button class="btn" onclick="go('s-det')" data-t="next"></button></div>
+      <div class="homebar"><i></i></div>
+    </section>
+
+    <!-- 4. ДЕТАЛИ АДРЕСА -->
+    <section class="screen" id="s-det">
+      <div class="statusbar"><span>9:30</span><div class="notch"></div><span class="ico">▮▮▮ ▮</span></div>
+      <div class="navbar">
+        <button class="back" onclick="go('s-serv')">‹</button>
+        <h2 data-t="addrTitle"></h2><div class="spacer"></div>
+      </div>
+      <div class="stepline"><i style="width:100%"></i></div>
+      <div class="body">
+        <div class="addr-plain">
+          <div class="city">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7751B" stroke-width="1.8"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <span id="detCity"></span>
+            <span class="chg" onclick="go('s-addr')" data-t="change"></span>
+          </div>
+          <div class="full" id="detFull"></div>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <span class="lab" data-t="fHouse"></span>
+            <div class="box"><input id="inHouse" inputmode="numeric"></div>
+            <div class="msg"></div>
+          </div>
+          <div class="field">
+            <span class="lab" data-t="fFlat"></span>
+            <div class="box"><input id="inFlat"></div>
+            <div class="msg"></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lab" data-t="fNote"></span>
+          <div class="box"><input id="inNote"></div>
+          <div class="msg"></div>
+        </div>
+      </div>
+      <div class="footer"><button class="btn" id="detNext" onclick="submitDet()" data-t="next"></button></div>
+      <div class="homebar"><i></i></div>
+    </section>
+
+    <!-- 5. ИТОГ -->
+    <section class="screen" id="s-done">
+      <div class="statusbar"><span>9:30</span><div class="notch"></div><span class="ico">▮▮▮ ▮</span></div>
+      <div class="navbar"><div class="spacer"></div><h2 data-t="doneTitle"></h2><div class="spacer"></div></div>
+      <div class="stepline"><i style="width:100%"></i></div>
+      <div class="body">
+        <div class="done">
+          <div class="ok">✓</div>
+          <h3 data-t="doneH"></h3>
+          <p data-t="doneP"></p>
+          <div class="summary" id="summary"></div>
+        </div>
+      </div>
+      <div class="footer"><button class="btn btn--ghost" onclick="resetFlow()" data-t="again"></button></div>
+      <div class="homebar"><i></i></div>
+    </section>
+
+  </div>
+
+  <aside class="notes">
+    <div class="card">
+      <h3 id="notesH"></h3>
+      <ol id="notesList"></ol>
+    </div>
+    <div class="card"><div class="tip" id="notesTip"></div></div>
+  </aside>
+</div>
+
+<script>
+/* ====================== ДАННЫЕ АДРЕСОВ ====================== */
+const DATA = [
+ {ru:"Стамбул", tr:"İstanbul", d:[
+   {ru:"Фатих", tr:"Fatih", q:[
+     {ru:"Алемдар", tr:"Alemdar", s:[
+       {ru:"Еребатан Джаддеси",tr:"Yerebatan Caddesi"},
+       {ru:"Алемдар Джаддеси",tr:"Alemdar Caddesi"},
+       {ru:"Диван Йолу Джаддеси",tr:"Divan Yolu Caddesi"},
+       {ru:"Тиджаретхане Сокак",tr:"Ticarethane Sokak"},
+       {ru:"Инджили Чавуш Сокак",tr:"İncili Çavuş Sokak"},
+       {ru:"Салкымсёгют Сокак",tr:"Salkımsöğüt Sokak"},
+       {ru:"Соукчешме Сокак",tr:"Soğukçeşme Sokak"},
+       {ru:"Еребени Сокак",tr:"Yerebeni Sokak"}]},
+     {ru:"Джанкуртаран", tr:"Cankurtaran", s:[
+       {ru:"Акбыйык Джаддеси",tr:"Akbıyık Caddesi"},
+       {ru:"Кутлугюн Сокак",tr:"Kutlugün Sokak"},
+       {ru:"Тевкифхане Сокак",tr:"Tevkifhane Sokak"},
+       {ru:"Амираль Тафдиль Сокак",tr:"Amiral Tafdil Sokak"},
+       {ru:"Ишакпаша Джаддеси",tr:"İshakpaşa Caddesi"}]},
+     {ru:"Бинбирдирек", tr:"Binbirdirek", s:[
+       {ru:"Клодфарер Джаддеси",tr:"Klodfarer Caddesi"},
+       {ru:"Пейкхане Сокак",tr:"Peykhane Sokak"},
+       {ru:"Ючлер Сокак",tr:"Üçler Sokak"}]},
+     {ru:"Кючюк Айясофья", tr:"Küçük Ayasofya", s:[
+       {ru:"Кючюк Айясофья Джаддеси",tr:"Küçük Ayasofya Caddesi"},
+       {ru:"Шехит Мехмет Паша Сокак",tr:"Şehit Mehmet Paşa Sokak"},
+       {ru:"Аксакал Сокак",tr:"Aksakal Sokak"}]},
+     {ru:"Сулеймание", tr:"Süleymaniye", s:[
+       {ru:"Профессор Сыддык Сами Онар Джаддеси",tr:"Prof. Sıddık Sami Onar Caddesi"},
+       {ru:"Кайсерили Ахмет Паша Сокак",tr:"Kayserili Ahmet Paşa Sokak"}]},
+     {ru:"Балат", tr:"Balat", s:[
+       {ru:"Вoдина Джаддеси",tr:"Vodina Caddesi"},
+       {ru:"Кюрклю Сокак",tr:"Kürkçü Çeşmesi Sokak"},
+       {ru:"Лейлек Сокак",tr:"Leylek Sokak"}]},
+     {ru:"Фенер", tr:"Fener", s:[
+       {ru:"Садразам Али Паша Джаддеси",tr:"Sadrazam Ali Paşa Caddesi"},
+       {ru:"Мюрселпаша Джаддеси",tr:"Mürselpaşa Caddesi"}]},
+     {ru:"Аксарай", tr:"Aksaray", s:[
+       {ru:"Ататюрк Бульвары",tr:"Atatürk Bulvarı"},
+       {ru:"Мустафа Кемаль Джаддеси",tr:"Mustafa Kemal Caddesi"}]}
+   ]},
+   {ru:"Бейоглу", tr:"Beyoğlu", q:[
+     {ru:"Асмалы Месджит", tr:"Asmalı Mescit", s:[
+       {ru:"Истикляль Джаддеси",tr:"İstiklal Caddesi"},
+       {ru:"Асмалы Месджит Сокак",tr:"Asmalı Mescit Sokak"},
+       {ru:"Софьялы Сокак",tr:"Sofyalı Sokak"}]},
+     {ru:"Джихангир", tr:"Cihangir", s:[
+       {ru:"Сыраселвилер Джаддеси",tr:"Sıraselviler Caddesi"},
+       {ru:"Акарсу Юкушу",tr:"Akarsu Yokuşu"},
+       {ru:"Джихангир Джаддеси",tr:"Cihangir Caddesi"}]},
+     {ru:"Кулоглу", tr:"Kuloğlu", s:[
+       {ru:"Невизаде Сокак",tr:"Nevizade Sokak"},
+       {ru:"Джезайир Сокак",tr:"Cezayir Sokak"},
+       {ru:"Турнаджыбашы Сокак",tr:"Turnacıbaşı Sokak"}]},
+     {ru:"Берекетзаде (Галата)", tr:"Bereketzade (Galata)", s:[
+       {ru:"Галип Деде Джаддеси",tr:"Galip Dede Caddesi"},
+       {ru:"Сердар-ы Экрем Сокак",tr:"Serdar-ı Ekrem Sokak"},
+       {ru:"Бююк Хендек Джаддеси",tr:"Büyük Hendek Caddesi"}]},
+     {ru:"Гюмюшсую", tr:"Gümüşsuyu", s:[
+       {ru:"Инёню Джаддеси",tr:"İnönü Caddesi"},
+       {ru:"Гюмюшсую Джаддеси",tr:"Gümüşsuyu Caddesi"}]}
+   ]},
+   {ru:"Шишли", tr:"Şişli", q:[
+     {ru:"Тешвикие", tr:"Teşvikiye", s:[
+       {ru:"Абди Ипекчи Джаддеси",tr:"Abdi İpekçi Caddesi"},
+       {ru:"Валиконагы Джаддеси",tr:"Valikonağı Caddesi"},
+       {ru:"Тешвикие Джаддеси",tr:"Teşvikiye Caddesi"}]},
+     {ru:"Халаскаргази", tr:"Halaskargazi", s:[
+       {ru:"Халаскаргази Джаддеси",tr:"Halaskargazi Caddesi"},
+       {ru:"Румели Джаддеси",tr:"Rumeli Caddesi"}]},
+     {ru:"Эсентепе", tr:"Esentepe", s:[
+       {ru:"Бююкдере Джаддеси",tr:"Büyükdere Caddesi"},
+       {ru:"Кере Сокак",tr:"Kore Şehitleri Caddesi"}]},
+     {ru:"Меджидиекёй", tr:"Mecidiyeköy", s:[
+       {ru:"Мечидие Джаддеси",tr:"Mecidiye Caddesi"},
+       {ru:"Гюльбахар Сокак",tr:"Gülbahar Sokak"}]}
+   ]},
+   {ru:"Кадыкёй", tr:"Kadıköy", q:[
+     {ru:"Джаферага (Мода)", tr:"Caferağa (Moda)", s:[
+       {ru:"Мода Джаддеси",tr:"Moda Caddesi"},
+       {ru:"Бахарие Джаддеси",tr:"Bahariye Caddesi"},
+       {ru:"Кадифе Сокак",tr:"Kadife Sokak"},
+       {ru:"Гюнешлибахче Сокак",tr:"Güneşlibahçe Sokak"}]},
+     {ru:"Османага", tr:"Osmanağa", s:[
+       {ru:"Сераскер Джаддеси",tr:"Serasker Caddesi"},
+       {ru:"Рыхтым Джаддеси",tr:"Rıhtım Caddesi"},
+       {ru:"Мюхюрдар Джаддеси",tr:"Mühürdar Caddesi"}]},
+     {ru:"Расимпаша", tr:"Rasimpaşa", s:[
+       {ru:"Хайдарпаша Джаддеси",tr:"Haydarpaşa Caddesi"},
+       {ru:"Ени Ялы Сокак",tr:"Yeni Yalı Sokak"}]},
+     {ru:"Гёзтепе", tr:"Göztepe", s:[
+       {ru:"Багдат Джаддеси",tr:"Bağdat Caddesi"},
+       {ru:"Тютюнджю Мехмет Эфенди Джаддеси",tr:"Tütüncü Mehmet Efendi Caddesi"}]}
+   ]},
+   {ru:"Бешикташ", tr:"Beşiktaş", q:[
+     {ru:"Синанпаша", tr:"Sinanpaşa", s:[
+       {ru:"Ортабахче Джаддеси",tr:"Ortabahçe Caddesi"},
+       {ru:"Джаддебостан Сокак",tr:"Şair Nedim Caddesi"}]},
+     {ru:"Бебек", tr:"Bebek", s:[
+       {ru:"Джевдетпаша Джаддеси",tr:"Cevdetpaşa Caddesi"},
+       {ru:"Кючюк Бебек Джаддеси",tr:"Küçük Bebek Caddesi"}]},
+     {ru:"Ортакёй", tr:"Ortaköy", s:[
+       {ru:"Чираган Джаддеси",tr:"Çırağan Caddesi"},
+       {ru:"Мечидие Кёпрюсю Сокак",tr:"Mecidiye Köprüsü Sokak"}]},
+     {ru:"Левент", tr:"Levent", s:[
+       {ru:"Бююкдере Джаддеси",tr:"Büyükdere Caddesi"},
+       {ru:"Нисбетие Джаддеси",tr:"Nispetiye Caddesi"}]}
+   ]},
+   {ru:"Ускюдар", tr:"Üsküdar", q:[
+     {ru:"Мимар Синан", tr:"Mimar Sinan", s:[
+       {ru:"Хакимиет-и Миллие Джаддеси",tr:"Hakimiyet-i Milliye Caddesi"},
+       {ru:"Шемсипаша Джаддеси",tr:"Şemsipaşa Caddesi"}]},
+     {ru:"Кузгунджук", tr:"Kuzguncuk", s:[
+       {ru:"Иджадие Джаддеси",tr:"İcadiye Caddesi"},
+       {ru:"Перихан Абла Сокак",tr:"Perihan Abla Sokak"}]},
+     {ru:"Чeнгелькёй", tr:"Çengelköy", s:[
+       {ru:"Чeнгелькёй Джаддеси",tr:"Çengelköy Caddesi"},
+       {ru:"Хавузбашы Сокак",tr:"Havuzbaşı Sokak"}]},
+     {ru:"Алтунизаде", tr:"Altunizade", s:[
+       {ru:"Кысыклы Джаддеси",tr:"Kısıklı Caddesi"},
+       {ru:"Мahir Из Джаддеси",tr:"Mahir İz Caddesi"}]}
+   ]}
+ ]},
+ {ru:"Анталья", tr:"Antalya", d:[
+   {ru:"Муратпаша", tr:"Muratpaşa", q:[
+     {ru:"Каледжи", tr:"Kaleiçi", s:[{ru:"Узун Чарши Сокак",tr:"Uzun Çarşı Sokak"},{ru:"Хесапчи Сокак",tr:"Hesapçı Sokak"}]},
+     {ru:"Лара", tr:"Lara", s:[{ru:"Ходжа Али Ага Джаддеси",tr:"Hoca Ali Ağa Caddesi"},{ru:"Ялы Джаддеси",tr:"Yalı Caddesi"}]},
+     {ru:"Фенер", tr:"Fener", s:[{ru:"Ататюрк Джаддеси",tr:"Atatürk Caddesi"},{ru:"Текелиоглу Джаддеси",tr:"Tekelioğlu Caddesi"}]}
+   ]},
+   {ru:"Коньяалты", tr:"Konyaaltı", q:[
+     {ru:"Лиман", tr:"Liman", s:[{ru:"Акдениз Бульвары",tr:"Akdeniz Bulvarı"},{ru:"Атютюрк Бульвары",tr:"Atatürk Bulvarı"}]},
+     {ru:"Хурма", tr:"Hurma", s:[{ru:"Хурма Джаддеси",tr:"Hurma Caddesi"}]}
+   ]}
+ ]},
+ {ru:"Измир", tr:"İzmir", d:[
+   {ru:"Конак", tr:"Konak", q:[
+     {ru:"Альсанджак", tr:"Alsancak", s:[{ru:"Кыбрыс Шехитлери Джаддеси",tr:"Kıbrıs Şehitleri Caddesi"},{ru:"Джумхуриет Бульвары",tr:"Cumhuriyet Bulvarı"}]},
+     {ru:"Гёзтепе", tr:"Göztepe", s:[{ru:"Мустафа Кемаль Сахиль Бульвары",tr:"Mustafa Kemal Sahil Bulvarı"}]}
+   ]},
+   {ru:"Каршыяка", tr:"Karşıyaka", q:[
+     {ru:"Бостанлы", tr:"Bostanlı", s:[{ru:"Джемаль Гюрсель Джаддеси",tr:"Cemal Gürsel Caddesi"}]}
+   ]}
+ ]}
+];
+
+/* ====================== ЛОКАЛИЗАЦИЯ ====================== */
+const T = {
+ ru:{
+  siteTitle:"Домовёнок · Türkiye — интерактивный прототип",
+  siteSub:"Сценарий добавления адреса: гео-разрешение → карта или ручной ввод с каскадными подсказками → услуги → детали адреса.",
+  reset:"Сначала",
+  homeHint:"Нажмите <b>+</b>, чтобы создать заказ.<br>Приложение попросит доступ к геопозиции.",
+  navChat:"Чат", navOrder:"Заказать", navLogin:"Войти",
+  geoTitle:"Разрешить «Домовёнок» доступ к геопозиции?",
+  geoText:"Это нужно, чтобы подставить адрес автоматически и показать мастеров рядом.",
+  geoAllow:"Разрешить", geoDeny:"Запретить",
+  addrTitle:"Укажите адрес",
+  tabMap:"На карте", tabMan:"Вручную",
+  mapHint:"Перетащите пин — адрес обновится",
+  fCity:"Город", fDistrict:"Район", fQuarter:"Квартал", fStreet:"Улица",
+  fHouse:"Дом", fFlat:"Кв/офис", fNote:"ЖК, домофон, как проехать", note:"Комментарий",
+  ph:"Начните вводить", phLocked:"Сначала выберите поле выше",
+  keep:"Оставить", nothing:"Ничего не найдено — можно оставить свой вариант",
+  next:"Далее", change:"Изменить", again:"Пройти заново",
+  errCity:"Выберите город", errDistrict:"Выберите район", errQuarter:"Выберите квартал",
+  errStreet:"Укажите улицу", errHouse:"Укажите номер дома",
+  errMap:"Перетащите пин на нужное место — адрес заполнится сам",
+  servTitle:"Услуги",
+  stubH:"Заглушка экрана услуг",
+  stubP:"Здесь человек выбирает услуги, тип уборки, количество комнат, частоту и всё остальное, что нужно для расчёта цены и оформления заказа.",
+  doneTitle:"Заказ", doneH:"Адрес сохранён",
+  doneP:"Так адрес уйдёт в заказ и подтянется автоматически в следующий раз.",
+  city:"Город", district:"Район", quarter:"Квартал", street:"Улица", house:"Дом", flat:"Кв/офис", note:"Комментарий", empty:"—",
+  notesH:"Шаги сценария",
+  steps:["Главная — тап по «+»","Системный запрос геопозиции","Разрешил → карта с 4 полями; запретил → ручной ввод с автосаджестами","Выбор услуг (заглушка)","Детали адреса: дом, кв/офис, комментарий","Готово"],
+  tips:["Плюс — единственная точка входа в заказ, поэтому запрос гео идёт сразу после него, а не на старте приложения.",
+        "Нативный алерт: «Разрешить» ведёт на карту, «Запретить» — на ручной ввод. Оба пути доступны и через табы вверху экрана.",
+        "На карте показываем ровно 4 уровня: город, район, квартал, улица. Пин можно двигать — адрес пересобирается.",
+        "Вручную: поля каскадные — квартал зависит от района. Если в справочнике нет нужного, можно оставить свой вариант.",
+        "Услуги вынесены в отдельный шаг: адрес уже известен, значит можно фильтровать мастеров и цены по району.",
+        "Дом, квартиру и комментарий спрашиваем в конце — это самые скучные поля, их нельзя подставить с карты."]
+ },
+ tr:{
+  siteTitle:"Domovenok · Türkiye — etkileşimli prototip",
+  siteSub:"Adres ekleme akışı: konum izni → harita veya otomatik öneriyle elle giriş → hizmetler → adres detayları.",
+  reset:"Baştan",
+  homeHint:"Sipariş oluşturmak için <b>+</b> düğmesine dokunun.<br>Uygulama konum izni isteyecek.",
+  navChat:"Sohbet", navOrder:"Sipariş", navLogin:"Giriş",
+  geoTitle:"«Domovenok» konumunuza erişsin mi?",
+  geoText:"Adresi otomatik doldurmak ve yakındaki uzmanları göstermek için gerekli.",
+  geoAllow:"İzin ver", geoDeny:"İzin verme",
+  addrTitle:"Adresi girin",
+  tabMap:"Haritada", tabMan:"Elle",
+  mapHint:"Pini sürükleyin — adres güncellenir",
+  fCity:"Şehir", fDistrict:"İlçe", fQuarter:"Mahalle", fStreet:"Sokak",
+  fHouse:"Bina no", fFlat:"Daire/ofis", fNote:"Site, zil, nasıl gelinir",
+  ph:"Yazmaya başlayın", phLocked:"Önce üstteki alanı seçin",
+  keep:"Şu şekilde bırak", nothing:"Sonuç yok — kendi yazdığınızı bırakabilirsiniz",
+  next:"Devam", change:"Değiştir", again:"Baştan başla",
+  errCity:"Şehir seçin", errDistrict:"İlçe seçin", errQuarter:"Mahalle seçin",
+  errStreet:"Sokak girin", errHouse:"Bina numarası girin",
+  errMap:"Pini istediğiniz yere sürükleyin — adres kendi dolar",
+  servTitle:"Hizmetler",
+  stubH:"Hizmetler ekranı — placeholder",
+  stubP:"Burada kullanıcı hizmeti, temizlik tipini, oda sayısını, sıklığı ve fiyat hesabı ile sipariş için gereken her şeyi seçer.",
+  doneTitle:"Sipariş", doneH:"Adres kaydedildi",
+  doneP:"Adres siparişe eklenir ve bir dahaki sefere otomatik gelir.",
+  city:"Şehir", district:"İlçe", quarter:"Mahalle", street:"Sokak", house:"Bina", flat:"Daire", note:"Not", empty:"—",
+  notesH:"Akış adımları",
+  steps:["Ana ekran — «+» dokunuşu","Sistem konum izni","İzin verdi → harita; vermedi → otomatik önerili elle giriş","Hizmet seçimi (placeholder)","Adres detayları: bina, daire, not","Bitti"],
+  tips:["«+» siparişe tek giriş noktası; bu yüzden konum izni uygulama açılışında değil burada isteniyor.",
+        "Yerel uyarı: «İzin ver» haritaya, «İzin verme» elle girişe götürür. İki yol da üstteki sekmelerden erişilebilir.",
+        "Haritada tam 4 seviye gösteriyoruz: şehir, ilçe, mahalle, sokak. Pin taşınınca adres yeniden kurulur.",
+        "Elle giriş: alanlar kademeli — mahalle ilçeye bağlı. Listede yoksa kendi yazdığınız kalabilir.",
+        "Hizmetler ayrı adım: adres bilindiği için uzmanlar ve fiyatlar ilçeye göre filtrelenebilir.",
+        "Bina, daire ve not en sonda — bunlar haritadan doldurulamayan alanlar."]
+ }
+};
+
+/* ====================== СОСТОЯНИЕ ====================== */
+let lang = 'ru';
+let step = 0;
+const st = {city:null, district:null, quarter:null, street:null, freeStreet:null, house:'', flat:'', note:''};
+const L = o => o ? (o[lang] || o.ru) : null;
+
+/* ====================== КАРТА (статичный «скриншот») ====================== */
+const MAP_SVG = `
+<svg viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="360" height="360" fill="#F0EDE6"/>
+  <path d="M258 0 L360 0 L360 360 L316 360 C330 300 300 250 300 190 C300 120 250 60 258 0 Z" fill="#AFD9F0"/>
+  <path d="M0 0 L120 0 C110 22 60 30 0 26 Z" fill="#AFD9F0"/>
+  <path d="M232 22 C268 30 286 62 282 96 C278 128 250 140 222 132 C196 124 186 92 196 62 C202 40 214 20 232 22 Z" fill="#CFE6BE"/>
+  <path d="M120 196 C160 190 196 200 208 224 C216 242 200 262 170 264 C136 266 112 248 110 226 C109 210 112 198 120 196 Z" fill="#CFE6BE"/>
+  <g stroke="#FFFFFF" stroke-width="9" fill="none" stroke-linecap="round">
+    <path d="M-10 148 C60 140 130 150 200 138 C250 130 300 118 372 122"/>
+    <path d="M40 -10 C58 60 70 130 62 210 C56 268 66 320 60 372"/>
+    <path d="M-10 268 C70 258 150 268 230 256 C280 248 330 250 372 244"/>
+    <path d="M186 -10 C192 60 178 120 190 180 C200 232 188 300 196 372"/>
+  </g>
+  <g stroke="#E7C9A0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85">
+    <path d="M62 92 C110 86 150 96 190 88"/>
+    <path d="M100 200 C140 208 168 196 200 206"/>
+    <path d="M120 300 C170 292 210 300 250 292"/>
+    <path d="M250 160 C270 180 268 210 258 236"/>
+    <path d="M62 40 C100 46 140 40 186 44"/>
+  </g>
+  <g font-family="Segoe UI, Arial" font-size="9.5" fill="#6B6B6B">
+    <text x="214" y="70">Topkapı Sarayı</text>
+    <text x="200" y="112">Gülhane Parkı</text>
+    <text x="130" y="232">Sultanahmet</text>
+    <text x="124" y="246">Meydanı</text>
+    <text x="46" y="128">Sirkeci</text>
+    <text x="300" y="200" fill="#4B87A8">Boğaziçi</text>
+    <text x="66" y="330">Beyazıt</text>
+    <text x="206" y="300">Cankurtaran</text>
+  </g>
+  <g font-family="Segoe UI, Arial" font-size="10" font-weight="600" fill="#3F3F3F">
+    <text x="150" y="160">Ayasofya</text>
+    <text x="132" y="278">Sultanahmet Camii</text>
+  </g>
+  <g fill="#B9A98F">
+    <circle cx="142" cy="164" r="4"/><circle cx="126" cy="282" r="4"/><circle cx="240" cy="74" r="4"/>
+  </g>
+</svg>`;
+
+/* точки на карте: координаты в % + адрес */
+const POINTS = [
+  {x:40, y:44, d:"Фатих", q:"Алемдар",       s:"Еребатан Джаддеси"},
+  {x:62, y:75, d:"Фатих", q:"Джанкуртаран",  s:"Акбыйык Джаддеси"},
+  {x:30, y:80, d:"Фатих", q:"Бинбирдирек",   s:"Клодфарер Джаддеси"},
+  {x:74, y:26, d:"Фатих", q:"Алемдар",       s:"Соукчешме Сокак"},
+  {x:18, y:22, d:"Фатих", q:"Сулеймание",    s:"Кайсерили Ахмет Паша Сокак"}
+];
+
+/* ====================== НАВИГАЦИЯ ====================== */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  step = {'s-home':0,'s-addr':2,'s-serv':3,'s-det':4,'s-done':5}[id];
+  if(id==='s-det') fillDetails();
+  renderNotes();
+}
+function askGeo(){ document.getElementById('geoSheet').classList.add('on'); step=1; renderNotes(); }
+function closeGeo(){ document.getElementById('geoSheet').classList.remove('on'); }
+
+function geoAllow(){
+  closeGeo();
+  const p = POINTS[0];
+  st.city = DATA[0];
+  applyPoint(p);
+  setTab('map');
+  go('s-addr');
+  placePin(p.x, p.y);
+}
+function geoDeny(){
+  closeGeo();
+  st.city = null; st.district = null; st.quarter = null; st.street = null; st.freeStreet = null;
+  clearManual();
+  setTab('man');
+  go('s-addr');
+  setTimeout(()=>document.querySelector('[data-f="city"] input').focus(), 250);
+}
+
+function findBy(arr, ru){ return arr.find(o=>o.ru===ru) || null; }
+function applyPoint(p){
+  st.city = DATA[0];
+  st.district = findBy(st.city.d, p.d);
+  st.quarter  = findBy(st.district.q, p.q);
+  st.street   = findBy(st.quarter.s, p.s);
+  st.freeStreet = null;
+  renderMapAddr(); syncManual(); checkNext();
+}
+
+/* ====================== ТАБЫ ====================== */
+let tab = 'map';
+function setTab(t){
+  tab = t;
+  document.getElementById('tabMap').classList.toggle('on', t==='map');
+  document.getElementById('tabMan').classList.toggle('on', t==='man');
+  document.getElementById('paneMap').style.display = t==='map' ? '' : 'none';
+  document.getElementById('paneMan').style.display = t==='man' ? '' : 'none';
+  if(t==='man') syncManual();
+  closeAllSuggests();
+  clearErrs();
+}
+
+/* ====================== КАРТА: пин ====================== */
+function placePin(xp, yp){
+  const pin = document.getElementById('pin');
+  pin.style.left = xp + '%';
+  pin.style.top  = yp + '%';
+}
+function initMap(){
+  const wrap = document.getElementById('mapWrap');
+  wrap.insertAdjacentHTML('afterbegin', MAP_SVG);
+  document.getElementById('miniMap').innerHTML = MAP_SVG;
+  const pin = document.getElementById('pin');
+  placePin(40, 44);
+
+  let dragging = false;
+  const move = e=>{
+    if(!dragging) return;
+    const r = wrap.getBoundingClientRect();
+    const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+    const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+    const xp = Math.max(6, Math.min(94, cx / r.width * 100));
+    const yp = Math.max(14, Math.min(96, cy / r.height * 100));
+    pin.style.left = xp + '%'; pin.style.top = yp + '%';
+    e.preventDefault();
+  };
+  const up = ()=>{
+    if(!dragging) return;
+    dragging = false; pin.classList.remove('drag');
+    const xp = parseFloat(pin.style.left), yp = parseFloat(pin.style.top);
+    let best = POINTS[0], bd = 1e9;
+    POINTS.forEach(p=>{ const d=(p.x-xp)**2+(p.y-yp)**2; if(d<bd){bd=d;best=p;} });
+    placePin(best.x, best.y);
+    applyPoint(best);
+  };
+  const down = e=>{ dragging = true; pin.classList.add('drag'); e.preventDefault(); };
+  pin.addEventListener('mousedown', down);
+  pin.addEventListener('touchstart', down, {passive:false});
+  window.addEventListener('mousemove', move);
+  window.addEventListener('touchmove', move, {passive:false});
+  window.addEventListener('mouseup', up);
+  window.addEventListener('touchend', up);
+}
+
+function renderMapAddr(){
+  const t = T[lang];
+  const rows = [
+    [t.fCity,     L(st.city)],
+    [t.fDistrict, L(st.district)],
+    [t.fQuarter,  L(st.quarter)],
+    [t.fStreet,   st.freeStreet || L(st.street)]
+  ];
+  document.getElementById('mapAddr').innerHTML = rows.map(([k,v])=>
+    `<div class="addr-row"><div class="k">${k}</div><div class="v ${v?'':'empty'}">${v||t.empty}</div></div>`
+  ).join('');
+}
+
+/* ====================== РУЧНОЙ ВВОД С АВТОСАДЖЕСТОМ ====================== */
+const FIELDS = ['city','district','quarter','street'];
+
+function optionsFor(f){
+  if(f==='city')     return DATA;
+  if(f==='district') return st.city ? st.city.d : null;
+  if(f==='quarter')  return st.district ? st.district.q : null;
+  if(f==='street')   return st.quarter ? st.quarter.s : null;
+}
+function el(f){ return document.querySelector(`[data-f="${f}"]`); }
+
+function initManual(){
+  FIELDS.forEach(f=>{
+    const box = el(f), inp = box.querySelector('input'), sug = box.querySelector('.suggest');
+    inp.addEventListener('focus', ()=>{ box.classList.add('focus'); openSuggest(f); });
+    inp.addEventListener('input', ()=>{
+      box.classList.toggle('filled', !!inp.value);
+      openSuggest(f);
+    });
+    inp.addEventListener('blur', ()=> setTimeout(()=>{ box.classList.remove('focus'); sug.classList.remove('on'); }, 160));
+    box.querySelector('.clear').addEventListener('mousedown', e=>{
+      e.preventDefault(); inp.value=''; box.classList.remove('filled');
+      pick(f, null); openSuggest(f); inp.focus();
+    });
+  });
+}
+
+function openSuggest(f){
+  const box = el(f), inp = box.querySelector('input'), sug = box.querySelector('.suggest');
+  const t = T[lang], opts = optionsFor(f);
+  closeAllSuggests(f);
+  if(!opts){ sug.classList.remove('on'); return; }
+  const qs = inp.value.trim().toLowerCase();
+  const norm = s => s.toLowerCase().replace(/ё/g,'е');
+  let list = opts.filter(o => !qs || norm(L(o)).includes(norm(qs)));
+  let html = '';
+  if(list.length){
+    html += list.slice(0,6).map(o=>{
+      const name = L(o), alt = lang==='ru' ? o.tr : o.ru;
+      const i = norm(name).indexOf(norm(qs));
+      const shown = (qs && i>=0)
+        ? name.slice(0,i)+'<b>'+name.slice(i,i+qs.length)+'</b>'+name.slice(i+qs.length)
+        : name;
+      return `<div class="it" data-name="${name.replace(/"/g,'&quot;')}">${shown}<span class="sub">${alt}</span></div>`;
+    }).join('');
+  } else {
+    html += `<div class="empty">${t.nothing}</div>`;
+  }
+  if(qs){
+    html += `<div class="it keep" data-keep="1">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      ${t.keep} «${inp.value.trim()}»</div>`;
+  }
+  sug.innerHTML = html;
+  sug.classList.add('on');
+  sug.querySelectorAll('.it').forEach(it=>{
+    it.addEventListener('mousedown', e=>{
+      e.preventDefault();
+      if(it.dataset.keep){
+        keepFree(f, inp.value.trim());
+      } else {
+        const o = opts.find(x => L(x) === it.dataset.name);
+        pick(f, o);
+      }
+      sug.classList.remove('on');
+    });
+  });
+}
+function closeAllSuggests(except){
+  FIELDS.forEach(f=>{ if(f!==except) el(f).querySelector('.suggest').classList.remove('on'); });
+}
+
+function pick(f, o){
+  if(f==='city'){ st.city=o; st.district=null; st.quarter=null; st.street=null; st.freeStreet=null; }
+  if(f==='district'){ st.district=o; st.quarter=null; st.street=null; st.freeStreet=null; }
+  if(f==='quarter'){ st.quarter=o; st.street=null; st.freeStreet=null; }
+  if(f==='street'){ st.street=o; st.freeStreet=null; }
+  syncManual(); renderMapAddr(); checkNext();
+  const order = ['city','district','quarter','street'];
+  const nx = order[order.indexOf(f)+1];
+  if(o && nx) setTimeout(()=>el(nx).querySelector('input').focus(), 60);
+}
+function keepFree(f, text){
+  if(!text) return;
+  const fake = {ru:text, tr:text, d:[], q:[], s:[]};
+  pick(f, fake);
+}
+function clearManual(){
+  FIELDS.forEach(f=>{ const b=el(f); b.querySelector('input').value=''; b.classList.remove('filled'); });
+}
+function syncManual(){
+  const vals = {city:st.city, district:st.district, quarter:st.quarter, street:st.street};
+  FIELDS.forEach(f=>{
+    const b = el(f), inp = b.querySelector('input');
+    const v = vals[f] ? L(vals[f]) : '';
+    inp.value = v;
+    b.classList.toggle('filled', !!v);
+    const locked = !optionsFor(f);
+    b.classList.toggle('locked', locked);
+    inp.readOnly = locked;
+  });
+}
+
+/* ====================== ВАЛИДАЦИЯ ======================
+   CTA всегда активна. Ошибки показываем только после нажатия,
+   и гасим сразу, как поле заполнили. */
+function setErr(field, text){
+  field.classList.toggle('err', !!text);
+  const m = field.querySelector('.msg');
+  if(m) m.textContent = text || '';
+}
+function clearErrs(){
+  document.querySelectorAll('.field.err').forEach(f=>setErr(f, ''));
+  document.getElementById('mapErr').classList.remove('on');
+}
+function checkNext(){
+  /* гасим ошибки по мере заполнения */
+  const vals = {city:st.city, district:st.district, quarter:st.quarter, street:st.street};
+  FIELDS.forEach(f=>{ if(vals[f]) setErr(el(f), ''); });
+  if(st.street) document.getElementById('mapErr').classList.remove('on');
+}
+
+function submitAddr(){
+  const t = T[lang];
+  const miss = [];
+  if(!st.city) miss.push(['city', t.errCity]);
+  if(!st.district) miss.push(['district', t.errDistrict]);
+  if(!st.quarter) miss.push(['quarter', t.errQuarter]);
+  if(!st.street) miss.push(['street', t.errStreet]);
+
+  if(!miss.length){ clearErrs(); go('s-serv'); return; }
+
+  if(tab === 'map'){
+    const box = document.getElementById('mapErr');
+    box.textContent = t.errMap;
+    box.classList.remove('on'); void box.offsetWidth; box.classList.add('on');
+    return;
+  }
+  document.getElementById('mapErr').classList.remove('on');
+  FIELDS.forEach(f=>setErr(el(f), ''));
+  miss.forEach(([f, msg])=>{
+    const b = el(f);
+    b.classList.remove('err'); void b.offsetWidth;
+    setErr(b, msg);
+  });
+  const first = el(miss[0][0]);
+  if(first.scrollIntoView) first.scrollIntoView({block:'center', behavior:'smooth'});
+  if(!first.classList.contains('locked')) first.querySelector('input').focus();
+}
+
+function submitDet(){
+  const t = T[lang];
+  checkDet();
+  const hf = document.getElementById('inHouse').closest('.field');
+  if(!st.house){
+    hf.classList.remove('err'); void hf.offsetWidth;
+    setErr(hf, t.errHouse);
+    document.getElementById('inHouse').focus();
+    return;
+  }
+  setErr(hf, '');
+  finish();
+}
+
+/* ====================== ДЕТАЛИ АДРЕСА ====================== */
+function fillDetails(){
+  document.getElementById('detCity').textContent = L(st.city) || '—';
+  const parts = [L(st.district), L(st.quarter), L(st.street)].filter(Boolean);
+  document.getElementById('detFull').innerHTML =
+    parts.length ? parts.slice(0,-1).join(', ') + (parts.length>1?', ':'') + '<b>'+parts[parts.length-1]+'</b>' : '';
+  checkDet();
+}
+function checkDet(){
+  st.house = document.getElementById('inHouse').value.trim();
+  st.flat  = document.getElementById('inFlat').value.trim();
+  st.note  = document.getElementById('inNote').value.trim();
+  if(st.house) setErr(document.getElementById('inHouse').closest('.field'), '');
+}
+/* плавающие лейблы для дома / кв / комментария */
+['inHouse','inFlat','inNote'].forEach(id=>{
+  const inp = document.getElementById(id), box = inp.closest('.field');
+  const upd = ()=> box.classList.toggle('filled', !!inp.value);
+  inp.addEventListener('input', ()=>{ upd(); checkDet(); });
+  inp.addEventListener('focus', ()=> box.classList.add('focus'));
+  inp.addEventListener('blur',  ()=>{ box.classList.remove('focus'); upd(); });
+});
+
+function renderSummary(){
+  if(!st.city) return;
+  const t = T[lang];
+  const rows = [
+    [t.city, L(st.city)], [t.district, L(st.district)], [t.quarter, L(st.quarter)],
+    [t.street, L(st.street)], [t.house, st.house], [t.flat, st.flat || t.empty],
+    [t.note, st.note || t.empty]
+  ];
+  document.getElementById('summary').innerHTML = rows.map(([k,v])=>
+    `<div class="r"><span>${k}</span><b>${v||t.empty}</b></div>`).join('');
+}
+function finish(){ renderSummary(); go('s-done'); }
+
+/* ====================== ЯЗЫК И ЗАМЕТКИ ====================== */
+/* язык переключает ТОЛЬКО интерфейс приложения внутри телефона.
+   Шапка сайта-прототипа и панель заметок всегда на русском. */
+function setLang(l){
+  lang = l;
+  document.getElementById('langRu').classList.toggle('on', l==='ru');
+  document.getElementById('langTr').classList.toggle('on', l==='tr');
+  const t = T[l];
+  const phone = document.querySelector('.phone');
+  phone.setAttribute('lang', l);
+  phone.querySelectorAll('[data-t]').forEach(n=>{
+    const k = n.dataset.t;
+    if(t[k] !== undefined) n.innerHTML = t[k];
+  });
+  document.getElementById('homeHint').innerHTML = t.homeHint;
+  clearErrs();
+  renderMapAddr(); syncManual(); fillDetailsIfOpen(); renderSummary(); renderNotes();
+}
+function fillDetailsIfOpen(){
+  if(document.getElementById('s-det').classList.contains('on')) fillDetails();
+}
+function renderNotes(){
+  const t = T.ru;   // обвязка прототипа всегда по-русски
+  document.getElementById('notesH').textContent = t.notesH;
+  document.getElementById('notesList').innerHTML =
+    t.steps.map((s,i)=>`<li class="${i===step?'cur':''}">${s}</li>`).join('');
+  document.getElementById('notesTip').textContent = t.tips[Math.min(step, t.tips.length-1)];
+}
+
+function resetFlow(){
+  st.city=null; st.district=null; st.quarter=null; st.street=null; st.freeStreet=null;
+  st.house=''; st.flat=''; st.note='';
+  document.getElementById('inHouse').value='';
+  document.getElementById('inFlat').value='';
+  document.getElementById('inNote').value='';
+  ['inHouse','inFlat','inNote'].forEach(id=>document.getElementById(id).closest('.field').classList.remove('filled','focus'));
+  clearErrs();
+  clearManual(); syncManual(); renderMapAddr(); checkNext();
+  placePin(40,44); setTab('map'); go('s-home');
+}
+
+/* ====================== СТАРТ ====================== */
+initMap();
+initManual();
+setLang('ru');
+setTab('map');
+renderMapAddr();
+syncManual();
+renderNotes();
+</script>
+</body>
+</html>
